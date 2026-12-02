@@ -1,151 +1,88 @@
-import type { Metadata } from "next";
-import "@fontsource/material-symbols-outlined/400.css";
-import "./globals.css";
-import "bootstrap/dist/css/bootstrap.min.css";
-import "alertifyjs/build/css/alertify.css";
-import "leaflet/dist/leaflet.css";
-import StoreProvider from "@/lib/redux/StoreProvider";
+import type { Metadata, Viewport } from 'next';
+import { Archivo, Big_Shoulders, Courier_Prime, Yellowtail } from 'next/font/google';
+import './globals.css';
+import SiteHeader from '@/app/components/SiteHeader';
+import SiteFooter from '@/app/components/SiteFooter';
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL, jsonLd } from '@/lib/site';
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://wherewasfilmed.com';
+const marq = Big_Shoulders({ subsets: ['latin', 'latin-ext'], weight: ['700', '800', '900'], variable: '--font-marq', display: 'swap' });
+const type = Courier_Prime({ subsets: ['latin', 'latin-ext'], weight: ['400', '700'], style: ['normal', 'italic'], variable: '--font-type', display: 'swap' });
+const text = Archivo({ subsets: ['latin', 'latin-ext'], variable: '--font-text', display: 'swap' });
+const neon = Yellowtail({ subsets: ['latin'], weight: '400', variable: '--font-neon', display: 'swap' });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "Where Was It Filmed - Movie Filming Locations on Map",
-    template: "%s | Where Was It Filmed"
+    default: `${SITE_NAME} — Movie Filming Locations on a Map`,
+    template: `%s | ${SITE_NAME}`,
   },
-  description: "Discover where your favorite movies were filmed. Find every filming location on an interactive map — search by title and explore where it was shot.",
-  keywords: [
-    "movie filming locations",
-    "film locations",
-    "where was this filmed",
-    "movie location finder",
-    "filming spots",
-    "movie sets",
-    "location scouting",
-    "movie map",
-    "film geography",
-    "cinema locations",
-    "movie tourism",
-    "film destinations"
-  ],
-  authors: [{ name: "Evren Aktaş", url: "https://github.com/aktasevren" }],
-  creator: "Evren Aktaş",
-  publisher: "Evren Aktaş",
-  formatDetection: {
-    email: false,
-    address: false,
-    telephone: false,
-  },
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  authors: [{ name: 'Evren Aktaş', url: 'https://github.com/aktasevren' }],
+  creator: 'Evren Aktaş',
+  formatDetection: { email: false, address: false, telephone: false },
   openGraph: {
-    type: "website",
-    locale: "en_US",
-    url: siteUrl,
-    siteName: "Where Was It Filmed",
-    title: "Where Was It Filmed - Movie Filming Locations on Map",
-    description: "Discover where your favorite movies were filmed. Find every filming location on an interactive map.",
-    images: [
-      {
-        url: "/assets/film.png",
-        width: 1200,
-        height: 630,
-        alt: "Where Was It Filmed - Movie Filming Locations",
-      },
-    ],
+    type: 'website',
+    locale: 'en_US',
+    siteName: SITE_NAME,
+    url: SITE_URL,
+    title: `${SITE_NAME} — Movie Filming Locations on a Map`,
+    description: SITE_DESCRIPTION,
   },
-  twitter: {
-    card: "summary_large_image",
-    title: "Where Was It Filmed - Movie Filming Locations on Map",
-    description: "Discover where your favorite movies were filmed! Find exact filming locations on an interactive map.",
-    images: ["/assets/film.png"],
-    creator: "@aktasevren",
-  },
+  twitter: { card: 'summary_large_image', creator: '@aktasevren' },
   robots: {
     index: true,
     follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-    },
+    googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 },
   },
-  alternates: {
-    canonical: siteUrl,
-  },
-  verification: {
-    // Add Google Search Console verification if needed
-    // google: "your-google-verification-code",
-  },
-  category: "Entertainment",
+  category: 'Entertainment',
 };
 
-export const viewport = {
-  width: "device-width",
+export const viewport: Viewport = {
+  width: 'device-width',
   initialScale: 1,
-  maximumScale: 5,
-  userScalable: true,
+  themeColor: '#0A0D16',
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
-  const organization = {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    "name": "Where Was It Filmed",
-    "url": siteUrl,
-    "logo": { "@type": "ImageObject", "url": `${siteUrl}/assets/film.png` },
-    "sameAs": ["https://github.com/aktasevren"],
-  };
-  const webApp = {
-    "@context": "https://schema.org",
-    "@type": "WebApplication",
-    "name": "Where Was It Filmed",
-    "description": "Discover where your favorite movies were filmed! Find exact filming locations on an interactive map.",
-    "url": siteUrl,
-    "applicationCategory": "EntertainmentApplication",
-    "operatingSystem": "Any",
-    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-    "author": { "@type": "Person", "name": "Evren Aktaş", "url": "https://github.com/aktasevren" },
-    "publisher": { "@type": "Organization", "name": "Where Was It Filmed", "logo": { "@type": "ImageObject", "url": `${siteUrl}/assets/film.png` } },
-    "featureList": ["Find movie filming locations", "Interactive map with markers", "Search movies by title", "Detailed location information"],
-  };
-  const webSite = {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    "name": "Where Was It Filmed",
-    "url": siteUrl,
-    "description": "Discover where your favorite movies and TV shows were filmed. Interactive map of filming locations.",
-    "publisher": { "@type": "Organization", "name": "Where Was It Filmed", "logo": { "@type": "ImageObject", "url": `${siteUrl}/assets/film.png` } },
-    "potentialAction": {
-      "@type": "SearchAction",
-      "target": { "@type": "EntryPoint", "urlTemplate": `${siteUrl}/search?q={search_term_string}` },
-      "query-input": "required name=search_term_string",
-    },
-  };
-  const sanitizeJsonLd = (obj: object) =>
-    JSON.stringify(obj).replace(/</g, "\\u003c").replace(/>/g, "\\u003e");
+const webSiteLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: SITE_NAME,
+  url: SITE_URL,
+  description: SITE_DESCRIPTION,
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: { '@type': 'EntryPoint', urlTemplate: `${SITE_URL}/search/{search_term_string}` },
+    'query-input': 'required name=search_term_string',
+  },
+};
 
+const organizationLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: SITE_NAME,
+  url: SITE_URL,
+  logo: `${SITE_URL}/assets/film.png`,
+  sameAs: ['https://github.com/aktasevren'],
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className="dark" data-scroll-behavior="smooth">
-      <head>
-        <meta name="theme-color" content="#0a0a0f" />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-        <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: sanitizeJsonLd(organization) }} />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: sanitizeJsonLd(webApp) }} />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: sanitizeJsonLd(webSite) }} />
-      </head>
-      <body>
-        <StoreProvider>
+    <html lang="en" className={`${marq.variable} ${type.variable} ${text.variable} ${neon.variable}`}>
+      <body className="flex min-h-dvh flex-col">
+        <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(webSiteLd)} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(organizationLd)} />
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-glow focus:px-3 focus:py-2 focus:text-ink"
+        >
+          Skip to content
+        </a>
+        <SiteHeader />
+        <main id="main" className="flex-1">
           {children}
-        </StoreProvider>
+        </main>
+        <SiteFooter />
       </body>
     </html>
   );

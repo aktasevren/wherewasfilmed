@@ -1,62 +1,39 @@
-import { MetadataRoute } from 'next';
-import { connect } from '@/lib/db/mongo';
-import SearchRecord from '@/lib/db/SearchRecord';
-import { encodeMovieId } from '@/lib/movieId';
+import type { MetadataRoute } from 'next';
+import { SITE_URL } from '@/lib/site';
+import { getTopMovieIds } from '@/lib/movies/popular';
+import { getCachedMovies } from '@/lib/movies/meta';
+import { isQid, moviePath } from '@/lib/movies/ids';
 import { getAllBlogPosts } from '@/app/blog/posts';
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://wherewasfilmed.com';
-const MAX_MOVIE_ENTRIES = 500;
+export const revalidate = 86400;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const base = [
-    {
-      url: siteUrl,
-      lastModified: new Date(),
-      changeFrequency: 'daily' as const,
-      priority: 1,
-    },
-    {
-      url: `${siteUrl}/search`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly' as const,
-      priority: 0.8,
-    },
-    {
-      url: `${siteUrl}/blog`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly' as const,
-      priority: 0.7,
-    },
+  const now = new Date();
+  const pages: MetadataRoute.Sitemap = [
+    { url: SITE_URL, lastModified: now, changeFrequency: 'daily', priority: 1 },
+    { url: `${SITE_URL}/blog`, lastModified: now, changeFrequency: 'weekly', priority: 0.6 },
+    ...getAllBlogPosts().map((p) => ({
+      url: `${SITE_URL}/blog/${p.slug}`,
+      lastModified: new Date(p.date),
+      changeFrequency: 'monthly' as const,
+      priority: 0.5,
+    })),
   ];
 
-  try {
-    const conn = await connect();
-    if (!conn) return base;
-
-    const popular = await SearchRecord.aggregate([
-      { $group: { _id: '$m', count: { $sum: 1 } } },
-      { $sort: { count: -1 } },
-      { $limit: MAX_MOVIE_ENTRIES },
-      { $project: { movieId: '$_id', _id: 0 } },
-    ]);
-
-    const movieEntries = (popular || []).map((item) => ({
-      url: `${siteUrl}/movie/${encodeMovieId(String(item.movieId))}`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly' as const,
-      priority: 0.7,
-    }));
-
-    const blogPosts = getAllBlogPosts();
-    const blogEntries = blogPosts.map((post) => ({
-      url: `${siteUrl}/blog/${post.slug}`,
-      lastModified: new Date(post.date),
-      changeFrequency: 'monthly' as const,
-      priority: 0.6,
-    }));
-
-    return [...base, ...movieEntries, ...blogEntries];
-  } catch {
-    return base;
+  const top = await getTopMovieIds(2000);
+  const movies = await getCachedMovies(top.map((t) => t.id));
+  const seen = new Set<string>();
+  for (const t of top) {
+    const m = movies.get(t.id);
+    // Kanonik adres Wikidata kimliğiyle kurulur. Önbellekte olmayan tt kimlikleri
+    // Q adresine yönleneceği için atlanır (sayfası bir kez açılınca eklenir).
+    const canonicalId = m ? m.qid || m.imdbId : isQid(t.id) ? t.id : null;
+    if (!canonicalId) continue;
+    if (m?.locationCount === 0) continue; // çekim yeri olmayan (noindex) sayfalar
+    const url = `${SITE_URL}${moviePath(canonicalId)}`;
+    if (seen.has(url)) continue;
+    seen.add(url);
+    pages.push({ url, lastModified: t.lastModified ?? now, changeFrequency: 'weekly', priority: 0.8 });
   }
+  return pages;
 }

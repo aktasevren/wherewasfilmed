@@ -6,16 +6,8 @@ const nextConfig: NextConfig = {
     root: process.cwd(),
   },
   images: {
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'cdn.buymeacoffee.com',
-      },
-    ],
-    formats: ['image/avif', 'image/webp'],
-    deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],
-    imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
-    minimumCacheTTL: 60,
+    // TMDB görselleri zaten boyutlandırılmış geliyor; Vercel görsel işleme kotasını harcamamak için kapalı.
+    unoptimized: true,
   },
   // Vercel deployment için optimize edilmiş ayarlar
   experimental: {
@@ -23,7 +15,6 @@ const nextConfig: NextConfig = {
     serverActions: {
       bodySizeLimit: '2mb',
     },
-    optimizePackageImports: ['react-bootstrap', 'react-leaflet'],
   },
   // Performance optimizations
   compress: true,
