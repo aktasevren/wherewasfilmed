@@ -398,3 +398,10 @@ body{background:var(--night);color:var(--bulb);font:400 var(--step-0)/1.55 var(-
 .more-films{padding-block:clamp(30px,5vw,56px)}
 .more-list{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
 .more-chip{text-decoration:none}
+.source-note{margin:10px 0 0;font:400 .8rem/1.4 var(--f-type);color:var(--muted)}
+.source-note a{color:var(--brass-hi)}
+.typo-poster .tp-title{overflow-wrap:normal;word-break:normal;hyphens:manual;container-type:normal}
+.typo-poster .tp-title.tp-md{font-size:clamp(1.05rem,2vw,1.8rem)}
+.typo-poster .tp-title.tp-sm{font-size:clamp(.9rem,1.55vw,1.4rem)}
+.typo-poster .tp-title.tp-xs{font-size:clamp(.75rem,1.2vw,1.1rem)}
+.film-bar-poster .typo-poster .tp-title{font-size:.62rem}

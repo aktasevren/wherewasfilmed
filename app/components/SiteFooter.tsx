@@ -19,10 +19,10 @@ export default function SiteFooter() {
         </nav>
       </div>
       <p className="wrap foot-legal">
-        © {year} Where Was It Filmed. Film data and images: <a href="https://www.themoviedb.org" rel="noopener">TMDB</a>{' '}
-        and <a href="https://www.wikidata.org" rel="noopener">Wikidata</a>. This product uses the TMDB API but is not
-        endorsed or certified by TMDB. Map © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a>{' '}
-        contributors.
+        © {year} Where Was It Filmed. Film data: <a href="https://www.wikidata.org" rel="noopener">Wikidata</a> (CC0).
+        Film summaries: <a href="https://en.wikipedia.org" rel="noopener">Wikipedia</a> (
+        <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener license">CC BY-SA 4.0</a>). Map ©{' '}
+        <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a> contributors.
       </p>
     </footer>
   );

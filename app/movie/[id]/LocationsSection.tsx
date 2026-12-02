@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import { getLocations, countCountries } from '@/lib/movies/locations';
-import { posterUrl } from '@/lib/images';
 import { SITE_URL, jsonLd } from '@/lib/site';
 import Marquee from '@/app/components/Marquee';
 import LocationsExplorer, { type Place } from './LocationsExplorer';
@@ -12,7 +11,6 @@ type Movie = {
   title: string;
   year: number | null;
   overview: string | null;
-  poster: string | null;
   director: string | null;
 };
 
@@ -116,7 +114,6 @@ export default async function LocationsSection({ movie, canonical }: { movie: Mo
     url: `${SITE_URL}${canonical}`,
     sameAs: [`https://www.imdb.com/title/${movie.imdbId}/`, ...(movie.qid ? [`https://www.wikidata.org/wiki/${movie.qid}`] : [])],
     ...(movie.overview && { description: movie.overview }),
-    ...(movie.poster && { image: posterUrl(movie.poster, 'w500') }),
     ...(movie.year && { datePublished: String(movie.year) }),
     ...(movie.director && { director: { '@type': 'Person', name: movie.director } }),
     contentLocation: places.slice(0, 50).map((p) => ({

@@ -3,7 +3,6 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import Poster from '@/app/components/Poster';
-import { posterUrl } from '@/lib/images';
 import { getMovie } from '@/lib/movies/meta';
 import { getCachedLocations } from '@/lib/movies/locations';
 import { getPopularMovies } from '@/lib/movies/popular';
@@ -60,7 +59,6 @@ export default async function MoviePage({ params }: Props) {
   const { id, movie, canonical } = await load(params);
   if (`/movie/${id}` !== canonical) permanentRedirect(canonical);
 
-  const backdrop = posterUrl(movie.backdrop, 'w1280');
   const more = (await getPopularMovies(13)).filter((m) => m.href !== canonical).slice(0, 12);
 
   const breadcrumbLd = {
@@ -89,13 +87,10 @@ export default async function MoviePage({ params }: Props) {
       <ViewTracker id={canonical.split('/').pop()!} />
 
       {/* İnce başlık şeridi: dikkat haritada kalsın */}
-      <section
-        className="film-bar"
-        style={backdrop ? ({ '--bd': `url(${backdrop})` } as React.CSSProperties) : undefined}
-      >
+      <section className="film-bar">
         <div className="wrap film-bar-inner">
           <div className="film-bar-poster">
-            <Poster path={movie.poster} title={movie.title} sub={movie.year} size="w185" priority />
+            <Poster title={movie.title} sub={movie.year} />
           </div>
           <div className="film-bar-info">
             <nav className="crumb" aria-label="Breadcrumb">
@@ -133,6 +128,19 @@ export default async function MoviePage({ params }: Props) {
               About the film
             </h2>
             <p className="overview">{movie.overview}</p>
+            {movie.wikiTitle && (
+              <p className="source-note">
+                From{' '}
+                <a href={`https://en.wikipedia.org/wiki/${encodeURIComponent(movie.wikiTitle.replace(/ /g, '_'))}`} rel="noopener" target="_blank">
+                  Wikipedia
+                </a>
+                , licensed under{' '}
+                <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener license" target="_blank">
+                  CC BY-SA 4.0
+                </a>
+                .
+              </p>
+            )}
           </div>
         </section>
       )}

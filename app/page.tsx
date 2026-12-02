@@ -41,7 +41,7 @@ export default async function HomePage() {
                 <li key={m.id}>
                   <Link className="lightbox" href={m.href}>
                     <span className="rank">{String(i + 1).padStart(2, '0')}</span>
-                    <Poster path={m.poster} title={m.title} sub={m.year} />
+                    <Poster title={m.title} sub={m.year} />
                     <div className="plaque">
                       <b>{m.title}</b>
                       <span>
