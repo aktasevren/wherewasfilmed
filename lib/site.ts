@@ -1,4 +1,4 @@
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://wherewasfilmed.com').replace(/\/$/, '');
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.wherewasfilmed.com').replace(/\/$/, '');
 export const SITE_NAME = 'Where Was It Filmed';
 export const SITE_TAGLINE = 'Movie filming locations on a map';
 export const SITE_DESCRIPTION =
